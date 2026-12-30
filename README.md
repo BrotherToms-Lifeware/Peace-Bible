@@ -1,5 +1,11 @@
 # Peace Bible
 
+## 👉 [Open Peace Bible now](https://brothertoms-lifeware.github.io/Peace-Bible/)
+
+Free, no account, nothing to install. Just tap and read.
+
+¿Prefieres español? [Biblia de Paz](https://brothertoms-lifeware.github.io/Biblia-de-Paz/) · Daily devotional: [Encouraging Word](https://brothertoms-lifeware.github.io/Encouraging-word/)
+
 **Brother Tom's Lifeware** — *Software that helps you with life* (John 14:6).
 
 A free Bible app in English, made especially for people who may not have a
