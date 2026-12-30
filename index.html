@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Peace Bible — Brother Tom's Lifeware</title>
+<style>
+:root{--bg:#fffaf0;--ink:#222;--accent:#1b5e20;--gold:#b8860b;--card:#fff;--mut:#666}
+body.dark{--bg:#161616;--ink:#eee;--card:#222;--mut:#aaa}
+body{margin:0;font-family:Georgia,serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55}
+header{position:sticky;top:0;background:var(--accent);color:#fff;padding:.5rem .8rem;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+header>span{margin-left:auto}
+header h1{margin:0;font-size:1.25rem;display:inline}
+button,select,input{font:inherit;padding:.45rem .7rem;border-radius:.5rem;border:1px solid #999;background:var(--card);color:var(--ink)}
+button.big{font-size:1.05rem;padding:.7rem 1rem;margin:.25rem}
+button.on{background:var(--accent);color:#fff}
+main{max-width:820px;margin:auto;padding:1rem;padding-bottom:max(1rem,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+main.wide{max-width:1180px}
+button,select,input{min-height:2.25rem}
+.verse{padding:.35rem .5rem;border-radius:.4rem;cursor:pointer}
+.verse:hover{background:rgba(184,134,11,.12)}
+.vn{color:var(--gold);font-weight:bold;font-size:.8em;vertical-align:super;margin-right:.3em}
+.strong{font-size:.6em;font-weight:bold;color:var(--accent);cursor:pointer;white-space:nowrap;position:relative;top:-.55em;line-height:1;padding:.35em .12em;margin-left:.06em}
+body.dark .strong{color:#8fce94}
+.parHead,.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 1.4rem}
+.parHead h3{margin:.2rem 0 .5rem;font-size:1rem;color:var(--accent)}
+body.dark .parHead h3{color:#a5d6a7}
+.pair{border-top:1px solid rgba(128,128,128,.18)}
+.verse-missing{padding:.35rem .5rem;color:var(--mut)}
+.vlabel{display:none;font-size:.72em;font-weight:bold;color:var(--accent)}
+body.dark .vlabel{color:#a5d6a7}
+#singleBtn,#parBtn{font-size:1.05rem;padding:.7rem 1rem;margin:.25rem .15rem}
+#parPick:not(.hidden){display:block;margin-top:.6rem}
+#parPick select{max-width:100%}
+#passageTitle{scroll-margin-top:6rem}
+@media(max-width:700px){.parHead{display:none}.pair{grid-template-columns:1fr;padding:.35rem 0}.vlabel{display:block}.pair>.verse+.verse,.pair>.verse-missing+.verse{background:rgba(184,134,11,.09);margin-left:.8rem}}
+@media(max-width:600px){body{font-size:18px}main{padding:.6rem}button.big{padding:.8rem .6rem}select,input{max-width:100%}}
+.panel{background:var(--card);border:1px solid #bbb;border-radius:.7rem;padding:1rem;margin:.8rem 0}
+.panel label{display:inline-block;margin:.25rem .15rem .25rem 0}
+nav#tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0}
+#crossLink{display:block;width:100%;min-height:3.2rem;font-size:1.2rem;font-weight:bold;border:2px solid var(--accent);border-radius:.8rem;padding:.7rem .5rem;cursor:pointer;margin:.2rem 0 .8rem}
+#crossNote{margin:-.4rem 0 .8rem}
+.hidden{display:none}
+small{color:var(--mut)}
+body.printview header,body.printview nav,body.printview #crossLink,body.printview #crossNote,body.printview .panel,body.printview #versePanel{display:none!important}
+body.printview{background:#fff;color:#000}
+#printBar{display:none}body.printview #printBar{display:block;background:#fff;color:#000;padding:.6rem;border-bottom:2px solid var(--gold)}
+@media print{#printBar{display:none!important}header,nav,#crossLink,#crossNote,.noprint,.panel,#versePanel{display:none!important}body{background:#fff;color:#000;font-size:14pt}main{max-width:none}}
+</style></head><body>
+<header><h1>🕊 Peace Bible</h1> <small style="color:#dcedc8">Brother Tom's Lifeware · free</small>
+<span><button id="themeBtn" aria-label="Dark mode">🌙</button></span></header>
+<div id="printBar"><button id="exitPrint" class="big">✕ Exit</button> <small>Clean view for printing from your browser or phone.</small></div>
+<main id="main">
+<button id="crossLink" style="display:none" hidden>Versión en español →</button>
+<p id="crossNote" class="hidden"><small>The Spanish Peace Bible is a separate free app — ask Brother Tom for its link.</small></p>
+<nav id="tabs">
+<button data-view="read" class="on">Read</button>
+<button data-view="search">Search</button>
+<button data-view="about">About</button>
+</nav>
+
+<section id="view-read">
+<div class="panel">
+<label for="trans">Translation</label> <select id="trans"></select><br>
+<label for="book">Book</label> <select id="book"></select>
+<label for="chapter">Chapter</label> <select id="chapter"></select>
+<button id="prevCh" aria-label="Previous chapter">◀</button><button id="nextCh" aria-label="Next chapter">▶</button><br>
+<label>How to read</label>
+<button id="singleBtn" class="on">One version</button><button id="parBtn">+ Add a version</button>
+<span id="parPick" class="hidden"><label for="parTrans"><strong>Second version</strong></label> <select id="parTrans"></select></span>
+<br>
+<label>Strong's numbers</label>
+<button id="strongOff" class="on">Hidden</button><button id="strongOn">In text</button>
+<small>Shown in the King James text.</small>
+</div>
+<div class="panel noprint">
+<button id="printBtn" class="big">📄 Clean view</button>
+<button id="fontBtn" class="big">A+</button>
+</div>
+<h2 id="passageTitle"></h2>
+<div id="text">…</div>
+<div id="versePanel" class="panel hidden"></div>
+</section>
+
+<section id="view-search" class="hidden">
+<div class="panel"><input id="q" size="28" placeholder="Search">
+<button id="searchBtn" class="big">Search</button><div id="searchStatus"><small></small></div></div>
+<div id="results"></div>
+</section>
+
+<section id="view-about" class="hidden"><div class="panel" id="aboutBox"></div></section>
+</main>
+<script>
+const BOOKS="GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV".split(" ");
+const NAMES=["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation"];
+const CHAPTERS=[50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+const TRANS=[{"id": "kjv", "name": "King James Version", "lic": "Public domain (outside UK); Strong's: CrossWire/eBible"}, {"id": "bsb", "name": "Berean Standard Bible", "lic": "Public domain"}, {"id": "web", "name": "World English Bible", "lic": "Public domain"}, {"id": "asv", "name": "American Standard Version 1901", "lic": "Public domain"}];
+const STR={"loading": "Loading…", "copy": "Copy", "searching": "Searching the whole Bible…", "results": "results", "noDef": "No definition for this number in this dictionary yet.", "strongCredit": "Strong's dictionary: STEPBible TBESH/TBESG, CC BY 4.0, Tyndale House Cambridge (github.com/STEPBible/STEPBible-Data).", "textsCredit": "Texts via eBible.org.", "aboutTitle": "Peace Bible — Brother Tom's Lifeware", "aboutBody": "A free Bible for reading, in four English translations. Tap any verse to copy it, or tap “+ Add a version” to read two translations at once, verse by verse. Turn on Strong's numbers in the King James to tap a word's original Hebrew or Greek."};
+const HAS_STRONG=true;
+let S={trans:"kjv",parTrans:"bsb",parallel:false,strong:false,book:"PSA",ch:23,dark:false,font:19};
+const cache={},strongCache={};
+const PB={register(t,b,d){cache[t+"/"+b]=d;},strongs(n,d){strongCache[n]=d;}};
+window.PB=PB;
+const $=id=>document.getElementById(id);
+const tr=id=>TRANS.find(t=>t.id===id);
+function loadBook(t,b){return new Promise(res=>{const k=t+"/"+b;if(cache[k])return res(cache[k]);
+ const s=document.createElement("script");s.src="assets/data/"+t+"/"+b+".js";
+ s.onload=()=>res(cache[k]);s.onerror=()=>res(null);document.head.appendChild(s);});}
+function vtext(v){return Array.isArray(v)?v[0]:v;}
+function vstrong(v){return Array.isArray(v)&&Array.isArray(v[1])?v[1]:[];}
+function loadStrongs(num){const name=num[0]==="H"?"hebrew":"greek";
+ return new Promise(res=>{if(strongCache[name])return res(strongCache[name][num]);
+  const sc=document.createElement("script");sc.src="assets/data/strongs/"+name+".js";
+  sc.onload=()=>res(strongCache[name]&&strongCache[name][num]);
+  sc.onerror=()=>res(null);document.head.appendChild(sc);});}
+async function strongPanel(num){
+ const p=$("versePanel");p.classList.remove("hidden");
+ p.innerHTML="<strong>Strong's "+num+"</strong><p>"+STR.loading+"</p>";
+ const e=await loadStrongs(num);
+ const field=i=>e&&e[i]!=null&&String(e[i]).trim()&&String(e[i]).trim()!=="0"?String(e[i]).trim():"";
+ const word=field(0),translit=field(1),gloss=field(2);
+ const def=field(3)||gloss||translit||word;
+ p.innerHTML="<strong>Strong's "+num+"</strong>"+(word?' <span style="font-size:1.4em">'+esc(word)+"</span>":"")+(translit?" <em>"+esc(translit)+"</em>":"")
+  +(gloss&&gloss!==def?"<p><strong>"+esc(gloss)+"</strong></p>":"")+"<p>"+esc(def||STR.noDef)+"</p><small>"+STR.strongCredit+"</small>";
+ p.scrollIntoView({block:"nearest"});}
+function wordsOf(t){const o=[],re=/\S+/g;let m;while((m=re.exec(t)))o.push({start:m.index,len:m[0].length});return o;}
+function wordSpans(t,strongs){const ws=wordsOf(t),byWord={};
+ (strongs||[]).forEach(p=>{(byWord[p[0]]=byWord[p[0]]||[]).push(p[1]);});
+ let h="",last=0;ws.forEach((w,i)=>{const tok=t.slice(w.start,w.start+w.len);
+  const m=tok.match(/^(.*?)([.,;:!?…'"”)\]]*)$/),core=m?m[1]:tok,punct=m?m[2]:"";
+  const sup=(byWord[i]||[]).map(s=>'<span class="strong" data-s="'+s+'" title="Strong\'s '+s+'">'+s+"</span>").join("");
+  h+=esc(t.slice(last,w.start))+esc(core)+sup+esc(punct);last=w.start+w.len;});
+ return h+esc(t.slice(last));}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function bookName(b){return NAMES[BOOKS.indexOf(b)];}
+function transOptions(sel){return TRANS.map(t=>
+ '<option value="'+t.id+'"'+(t.id===sel?" selected":"")+">"+esc(t.name)+"</option>").join("");}
+function verseHtml(tid,verses,i,label){
+ const v=verses[i];
+ if(v==null)return '<div class="verse-missing">—</div>';
+ const st=(S.strong&&HAS_STRONG&&tid==="kjv")?vstrong(v):[];
+ const body=st.length?wordSpans(vtext(v),st):esc(vtext(v));
+ return '<div class="verse" data-t="'+tid+'" data-v="'+(i+1)+'">'
+  +(label?'<span class="vlabel">'+esc(tr(tid).name)+"</span><br>":"")
+  +'<span class="vn">'+(i+1)+"</span>"+body+"</div>";}
+function versesHtml(tid,verses){
+ return verses.map((v,i)=>verseHtml(tid,verses,i,false)).join("");}
+let renderSeq=0;
+async function render(){
+ const seq=++renderSeq;
+ document.body.classList.toggle("dark",S.dark);document.body.style.fontSize=S.font+"px";
+ $("main").classList.toggle("wide",S.parallel);
+ $("trans").innerHTML=transOptions(S.trans);
+ $("parTrans").innerHTML=transOptions(S.parTrans);
+ $("singleBtn").classList.toggle("on",!S.parallel);$("parBtn").classList.toggle("on",S.parallel);
+ $("parPick").classList.toggle("hidden",!S.parallel);
+ if(HAS_STRONG){$("strongOff").classList.toggle("on",!S.strong);$("strongOn").classList.toggle("on",S.strong);}
+ $("book").innerHTML=BOOKS.map((b,i)=>'<option value="'+b+'">'+NAMES[i]+"</option>").join("");$("book").value=S.book;
+ const nch=CHAPTERS[BOOKS.indexOf(S.book)];
+ $("chapter").innerHTML=Array.from({length:nch},(_,i)=>"<option>"+(i+1)+"</option>").join("");$("chapter").value=S.ch;
+ $("passageTitle").textContent=bookName(S.book)+" "+S.ch;
+ $("versePanel").classList.add("hidden");
+ $("text").textContent=STR.loading;
+ const data=await loadBook(S.trans,S.book);
+ if(seq!==renderSeq)return;
+ if(!data||!data[S.ch]){$("text").textContent="—";renderAbout();return;}
+ const verses=data[S.ch];
+ let byTrans;
+ if(S.parallel){
+  const pdata=await loadBook(S.parTrans,S.book);
+  if(seq!==renderSeq)return;
+  const pverses=(pdata&&pdata[S.ch])||[];
+  const n=Math.max(verses.length,pverses.length);
+  let h='<div class="parHead"><h3>'+esc(tr(S.trans).name)+"</h3><h3>"+esc(tr(S.parTrans).name)+"</h3></div>";
+  for(let i=0;i<n;i++)h+='<div class="pair">'+verseHtml(S.trans,verses,i,true)
+   +verseHtml(S.parTrans,pverses,i,true)+"</div>";
+  $("text").innerHTML=h;
+  byTrans={};byTrans[S.trans]=verses;byTrans[S.parTrans]=pverses;
+ }else{
+  $("text").innerHTML=versesHtml(S.trans,verses);
+  byTrans={};byTrans[S.trans]=verses;
+ }
+ document.querySelectorAll("#text .verse").forEach(el=>el.onclick=()=>
+  versePanel(el.dataset.t,+el.dataset.v,byTrans[el.dataset.t][+el.dataset.v-1]));
+ document.querySelectorAll("#text .strong").forEach(el=>el.onclick=e=>{e.stopPropagation();strongPanel(el.dataset.s);});
+ renderAbout();
+}
+function versePanel(tid,v,raw){
+ const p=$("versePanel");
+ p.classList.remove("hidden");
+ p.innerHTML="<strong>"+bookName(S.book)+" "+S.ch+":"+v+"</strong> <small>"+esc(tr(tid).name)+"</small><p>"+esc(vtext(raw))+"</p>"
+ +'<button id="vpCopy" class="big">'+STR.copy+"</button>";
+ $("vpCopy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText(bookName(S.book)+" "+S.ch+":"+v+" "+vtext(raw));
+ p.scrollIntoView({block:"nearest"});
+}
+function renderAbout(){
+ $("aboutBox").innerHTML="<h3>"+STR.aboutTitle+"</h3><p>"+STR.aboutBody+"</p><ul>"
+ +TRANS.map(t=>"<li>"+esc(t.name)+" — <small>"+esc(t.lic)+"</small></li>").join("")+"</ul>"
+ +(HAS_STRONG?"<p><small>"+STR.strongCredit+"</small></p>":"")
+ +"<p><small>"+STR.textsCredit+"</small></p>";
+}
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+async function search(){
+ const q=norm($("q").value.trim());if(!q)return;
+ $("searchStatus").innerHTML="<small>"+STR.searching+" ("+esc(tr(S.trans).name)+")</small>";$("results").innerHTML="";
+ let found=0,out=[];
+ for(const b of BOOKS){
+   const data=await loadBook(S.trans,b);if(!data)continue;
+   for(const ch of Object.keys(data))data[ch].forEach((v,i)=>{
+     if(found<200&&norm(vtext(v)).includes(q)){found++;
+       out.push('<div class="verse" data-b="'+b+'" data-c="'+ch+'"><strong>'+bookName(b)+" "+ch+":"+(i+1)+"</strong> "+esc(vtext(v))+"</div>");}});
+   $("searchStatus").innerHTML="<small>"+found+" "+STR.results+"…</small>";
+ }
+ $("results").innerHTML=out.join("")||"<small>—</small>";
+ document.querySelectorAll("#results .verse").forEach(el=>el.onclick=()=>{S.book=el.dataset.b;S.ch=+el.dataset.c;show("read");render();});
+}
+function show(v){["read","search","about"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.view===v));}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.view));
+$("crossLink").onclick=()=>$("crossNote").classList.toggle("hidden");
+$("trans").onchange=e=>{S.trans=e.target.value;
+ if(S.parTrans===S.trans)S.parTrans=TRANS.find(t=>t.id!==S.trans).id;render();};
+$("parTrans").onchange=e=>{S.parTrans=e.target.value;render();};
+function showPassage(){
+ const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ $("passageTitle").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});}
+$("singleBtn").onclick=async()=>{S.parallel=false;await render();showPassage();};
+$("parBtn").onclick=async()=>{S.parallel=true;
+ if(S.parTrans===S.trans)S.parTrans=TRANS.find(t=>t.id!==S.trans).id;
+ await render();showPassage();};
+if(HAS_STRONG){$("strongOff").onclick=()=>{S.strong=false;render();};
+$("strongOn").onclick=()=>{S.strong=true;render();};}
+$("book").onchange=e=>{S.book=e.target.value;S.ch=1;render();};
+$("chapter").onchange=e=>{S.ch=+e.target.value;render();};
+$("prevCh").onclick=()=>{if(S.ch>1)S.ch--;render();};
+$("nextCh").onclick=()=>{if(S.ch<CHAPTERS[BOOKS.indexOf(S.book)])S.ch++;render();};
+$("themeBtn").onclick=()=>{S.dark=!S.dark;render();};
+$("fontBtn").onclick=()=>{S.font=S.font>=26?17:S.font+2;render();};
+$("searchBtn").onclick=search;$("q").onkeydown=e=>{if(e.key==="Enter")search();};
+$("printBtn").onclick=()=>{document.body.classList.add("printview");window.scrollTo(0,0);};
+$("exitPrint").onclick=()=>document.body.classList.remove("printview");
+render();
+</script></body></html>
